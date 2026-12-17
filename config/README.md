@@ -1,0 +1,1 @@
+Put your private config in `config/private/` (gitignored): replacement kit files with the same relative path, `kit.config.json` (`{"teamName": "..."}`) and `denylist.txt` (extra words the privacy scan must never find). The public kit works without it.

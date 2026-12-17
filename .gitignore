@@ -1,0 +1,22 @@
+# Secrets and private config
+.env
+.env.*
+!.env.example
+config/private/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Caches
+.cache/
+__pycache__/
+*.pyc
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

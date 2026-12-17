@@ -1,0 +1,14 @@
+{
+  "name": "claude-code-kit",
+  "version": "0.1.0",
+  "description": "Drop-in Claude Code setup: orchestration policy, 6 agents, a skill, safety hooks, stack templates and an example MCP server.",
+  "license": "MIT",
+  "private": true,
+  "bin": { "claude-code-kit": "src/cli.js" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "install-kit": "node src/cli.js",
+    "test": "node tools/run-tests.js",
+    "check:private": "node src/check-private.js"
+  }
+}

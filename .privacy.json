@@ -1,0 +1,7 @@
+{
+  "deny": [],
+  "allow": [
+    { "file": "LICENSE", "contains": "Copyright (c)" },
+    { "file": "README.md", "contains": "github.com/Ahmad-Sajjad/claude-code-kit" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"{{HOOKS_DIR}}/protect-secrets.js\"" }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"{{HOOKS_DIR}}/block-dangerous-commands.js\"" }
+        ]
+      }
+    ]
+  }
+}

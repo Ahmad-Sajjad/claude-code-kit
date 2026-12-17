@@ -1,0 +1,61 @@
+name: test
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [18, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm run check:private
+
+      - name: Example MCP server (build, unit and stdio tests)
+        working-directory: mcp/project-notes
+        run: |
+          npm ci
+          npm test
+
+      - name: Install script smoke test (macOS/Linux, path with spaces)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          T="$RUNNER_TEMP/my projects/app"
+          mkdir -p "$T"
+          ./install.sh --target "$T" --name Acme --stack nextjs
+          test -f "$T/.claude/agents/qa-engineer.md"
+          test -f "$T/CLAUDE.md"
+          echo '{"tool_name":"Read","tool_input":{"file_path":".env"}}' | node "$T/.claude/hooks/protect-secrets.js" && exit 1 || test $? -eq 2
+          ./install.sh --target "$T" --name Acme --stack nextjs | grep "Already up to date"
+          ./install.sh --target "$T" --uninstall
+          test -z "$(ls -A "$T")"
+          ./install.sh --scope bad && exit 1 || true
+
+      - name: Install script smoke test (Windows, path with spaces)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $T = Join-Path $env:RUNNER_TEMP "my projects\app"
+          New-Item -ItemType Directory -Force $T | Out-Null
+          ./install.ps1 --target "$T" --name Acme --stack nextjs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (-not (Test-Path "$T\.claude\agents\qa-engineer.md")) { exit 1 }
+          '{"tool_name":"Read","tool_input":{"file_path":".env"}}' | node "$T\.claude\hooks\protect-secrets.js"
+          if ($LASTEXITCODE -ne 2) { exit 1 }
+          ./install.ps1 --target "$T" --uninstall
+          if ((Get-ChildItem -Force $T | Measure-Object).Count -ne 0) { exit 1 }
+          exit 0
